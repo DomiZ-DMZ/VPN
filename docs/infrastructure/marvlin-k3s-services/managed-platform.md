@@ -151,8 +151,10 @@ GPU allocation is a later capability, only after hardware inventory and driver/r
 ## 8. Network and workload security
 
 - Kubernetes API, Rancher UI, Grafana, Loki, Prometheus, Keycloak administration and all control-plane endpoints are VPN-only.
-- Preserve the existing Headscale administrative boundary. Do not alter existing Hetzner services or public client-control endpoints in this workstream.
-- Public ingress is disabled by default; every exception requires explicit approval and threat review.
+- The existing small Hetzner node is the selected public-edge host for Marvlin, subject to read-only inventory, isolation design and port-conflict review. Marvlin initiates a persistent WireGuard tunnel outbound, so changing mobile-ISP addresses and CGNAT do not require inbound reachability to Marvlin.
+- The edge may forward only explicitly approved public HTTPS services and public SMTP transport to dedicated private endpoints. External email reception uses a durable SMTP queue at the edge; IMAP, authenticated submission, webmail and administration remain VPN-only by default.
+- Existing Hetzner services, Headscale, public client-control endpoints, listeners, firewall rules, DNS, certificates and data must remain unchanged. No proxy takeover, port sharing or firewall modification is assumed. If a new listener cannot be added without disturbing an existing service, stop and request an explicit alternative decision.
+- Public ingress is disabled by default; every exception requires explicit approval and threat review. See [public edge connectivity](public-edge-connectivity.md) for topology, failure behavior and acceptance gates.
 - Enforce default-deny ingress/egress between tenant namespaces; allow only documented service dependencies.
 - Use TLS for ingress and sensitive service-to-service traffic.
 - Apply Pod Security Admission and Kyverno policies; pin images and use a controlled registry where practical.
@@ -231,7 +233,7 @@ Every test status is `UNKNOWN`, `INCOMPLETE`, `PASS`, `FAIL` or `NOT_APPLICABLE`
 6. Whether/when to introduce a separate management cluster.
 7. Whether OpenCost remains internal showback or feeds a later billing workflow.
 8. RPO/RTO and independent backup/secrets-key recovery ownership.
-9. Public ingress exceptions, if any; VPN-only remains the default.
+9. Public edge isolation, available listener/IP capacity, WireGuard route set and public ingress/mail exceptions; VPN-only remains the default for application and administrative access.
 
 ## 14. Non-goals
 
