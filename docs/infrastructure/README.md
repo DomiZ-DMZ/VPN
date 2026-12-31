@@ -4,6 +4,7 @@ Infrastructure workstreams are developed on thematic branches. Do not commit dir
 
 ## Marvlin K3s service platform
 
-See [Marvlin K3s: self-hosted collaboration, development and business services](marvlin-k3s-services/README.md) for the proposed self-hosted service catalogue, security boundaries, storage and Restic recovery design, deployment gates and acceptance criteria.
+- [Self-hosted service catalogue and deployment plan](marvlin-k3s-services/README.md)
+- [Managed Kubernetes platform: Rancher, IAM, GitOps, observability and resource governance](marvlin-k3s-services/managed-platform.md)
 
-This is an architecture proposal, not evidence that the host has been inspected or any service has been deployed.
+The managed-platform design is a target architecture, not evidence that the host has been inspected or any service has been deployed. Existing host and storage constraints remain in force.
