@@ -48,8 +48,9 @@ Prompts, completions, embeddings and uploaded source content may contain confide
 
 ## 4. Model storage and lifecycle
 
-- Use a dedicated PVC/StorageClass for model blobs; do not share the Nextcloud reservation.
-- Set an explicit initial PVC quota and filesystem capacity alert only after P0 inventory and platform overhead measurements.
+- Use a dedicated PVC/StorageClass for model blobs, backed by the portion of the 4-TB disk allocated to the non-Nextcloud workloads. The first 2 TB are reserved exclusively for Nextcloud; Ollama must never consume that allocation.
+- The remaining disk capacity is also intended to accommodate container storage and backups. Define separate filesystem/volume boundaries and explicit capacity budgets for each after read-only disk inventory; do not let model growth silently consume container or backup headroom.
+- Set the initial model PVC quota and filesystem capacity alerts only after the disk's device/filesystem/mount state and platform overhead have been measured. The allocation plan does not authorize mounting, partitioning, formatting or initializing the disk.
 - Model pulls are controlled administrative operations, not automatic startup side effects on every pod restart.
 - Pin exact model tags/digests and retain a model inventory with source, license, checksum/digest, quantization, size, context settings, approval status and acquisition timestamp.
 - Verify model license and usage restrictions before making a model available to projects.
