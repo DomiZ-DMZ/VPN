@@ -42,7 +42,8 @@ Every invitation requires explicit approval by either an administrator of the ta
 - Every group must have its own internal communication channel as a standard portal capability. The channel supports day-to-day group communication and, in particular, discussion of invitations, objections, and consensus-building.
 - Access is limited to current members of the respective group. Membership changes must be reflected in channel authorization; suspended, removed, or revoked members must not retain access.
 - The channel must support a clear, attributable record of invitation-related objections and the resulting administrative handling, without treating silence as consent.
-- The exact channel model (persistent discussion, threads, announcements, or a combination), message retention/deletion, moderation powers, notification rules, and export policy remain open.
+- The internal communication capability must support both shared group conversations and private direct messages between members of the same group. Direct messages are available only between users who are current members of that group; cross-group direct messaging rules remain separate and must not be inferred from membership in one shared group.
+- The exact shared-channel model (persistent discussion, threads, announcements, or a combination), message retention/deletion, moderation powers, notification rules, and export policy remain open.
 - Whether system administrators may access group-channel content, and under which narrowly defined circumstances, remains open. Administrative authority over invitations must not silently imply unrestricted access to private group conversations.
 
 ### 2.3 Identity and privacy
