@@ -89,7 +89,7 @@ These items must be decided before the corresponding implementation is considere
 ### A. Network topology and addressing
 
 1. What are the actual groups and which services/resources belong to each?
-2. **Confirmed:** one user account may be a member of any number of groups; there is no exclusive membership or fixed group-count limit. Each group remains a separate network segment. The exact device-level representation (for example, whether one device receives addresses/routes for every group membership or whether group access is assigned per device) remains open.
+2. **Confirmed:** one user account may be a member of any number of groups; there is no exclusive membership or fixed group-count limit. Each group remains a separate network segment. All devices belonging to one user account inherit that account's group memberships; group membership is not assigned independently per device. The concrete WireGuard representation of these memberships (for example, per-device addresses in multiple group subnets versus another routing model) remains an implementation-design question.
 3. Is the initial topology one central WireGuard gateway (hub-and-spoke), or are multiple gateways/sites required?
 4. Which destinations may each group reach: gateway only, selected infrastructure hosts/services, other clients, or the internet?
 5. Is internet traffic split-tunnel or full-tunnel? Which DNS resolver is used, and how are DNS and IPv6 leaks prevented?
@@ -103,7 +103,7 @@ These items must be decided before the corresponding implementation is considere
 3. Can members invite only into their own group? Can administrators invite across groups?
 4. **Confirmed:** multi-group membership is allowed without a fixed count limit. Who approves each additional membership, and whether group membership is account-wide or individually assigned per device, remain open.
 5. What is the exact state machine for request, email/key verification, pending approval, approved, provisioned, suspended, revoked, and deleted?
-6. Does one user account own multiple devices? What are device limits, duplicate rules, and device naming rules?
+6. **Confirmed:** all devices belonging to a user account inherit the account's complete group membership; users cannot give different devices different group memberships. Still open: device limits, duplicate rules, device naming rules, and the concrete WireGuard representation of multi-group access.
 7. What happens when a request asks for a nonexistent group, a similarly named group, or a group the requester is not allowed to join?
 
 ### C. OpenPGP bootstrap and mail
