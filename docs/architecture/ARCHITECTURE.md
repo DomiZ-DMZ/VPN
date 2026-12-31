@@ -33,7 +33,7 @@ The public registration form requires:
 - desired group name as free text;
 - optional message.
 
-The public interface must not disclose whether a requested group already exists. A request does not create a group or grant access. Group creation and membership approval are administrative actions. A new group request must be visibly flagged for administrators as requiring group creation.
+The public interface must not disclose whether a requested group already exists. A request does not create a group or grant access. Group creation and membership approval are administrative actions. A new group request must be visibly flagged for administrators as requiring group creation. The group model supports both long-lived general-purpose groups and topic-/project-specific groups. The currently discussed examples are `Administration`, `Infrastruktur`, `Familie`, `Gäste`, and `Die Haiden`; this is not yet a complete or closed catalogue. `Die Haiden` is an ordinary full-featured group, with its own subnet and the same membership, invitation, permission, and notification capabilities as any project group. Group names are human-readable labels; implementations should also assign stable unique internal identifiers.
 
 Group membership changes are auditable lifecycle events. After a successful join, other members of that same group are notified; other groups are not notified. The notification identifies the new member, inviter, approver, group, and event time.
 
@@ -89,7 +89,7 @@ These items must be decided before the corresponding implementation is considere
 ### A. Network topology and addressing
 
 1. What are the actual groups and which services/resources belong to each?
-2. Can one account/device belong to multiple groups, or must each device have exactly one group?
+2. **Confirmed:** one user account may be a member of any number of groups; there is no exclusive membership or fixed group-count limit. Each group remains a separate network segment. The exact device-level representation (for example, whether one device receives addresses/routes for every group membership or whether group access is assigned per device) remains open.
 3. Is the initial topology one central WireGuard gateway (hub-and-spoke), or are multiple gateways/sites required?
 4. Which destinations may each group reach: gateway only, selected infrastructure hosts/services, other clients, or the internet?
 5. Is internet traffic split-tunnel or full-tunnel? Which DNS resolver is used, and how are DNS and IPv6 leaks prevented?
@@ -101,7 +101,7 @@ These items must be decided before the corresponding implementation is considere
 1. Does a group member's invitation require a separate approver, or can the inviter approve it under a defined role?
 2. Who may invite, approve, reject, suspend, remove, and reinstate members?
 3. Can members invite only into their own group? Can administrators invite across groups?
-4. Are multi-group memberships allowed, and who approves each additional membership?
+4. **Confirmed:** multi-group membership is allowed without a fixed count limit. Who approves each additional membership, and whether group membership is account-wide or individually assigned per device, remain open.
 5. What is the exact state machine for request, email/key verification, pending approval, approved, provisioned, suspended, revoked, and deleted?
 6. Does one user account own multiple devices? What are device limits, duplicate rules, and device naming rules?
 7. What happens when a request asks for a nonexistent group, a similarly named group, or a group the requester is not allowed to join?
