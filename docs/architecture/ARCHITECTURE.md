@@ -51,9 +51,11 @@ Every invitation requires explicit approval by either an administrator of the ta
 - Access is limited to current members of the respective group. Membership changes must be reflected in channel authorization; suspended, removed, or revoked members must not retain access.
 - The channel must support a clear, attributable record of invitation-related objections and the resulting administrative handling, without treating silence as consent.
 - The internal communication capability must support both shared group conversations and private direct messages between members of the same group. Direct messages are available only between users who are current members of that group; cross-group direct messaging rules remain separate and must not be inferred from membership in one shared group.
-- Group members must not be able to read or intercept one another's private messages or communication traffic merely because they share group membership. The cryptographic design for protecting message content from the portal/server operator, including whether group conversations and direct messages use end-to-end encryption, remains to be specified.
+- Group members must not be able to read or intercept one another's private messages or communication traffic merely because they share group membership.
+- **Confirmed: end-to-end encryption is mandatory for all group conversations and private direct messages.** The portal, application server, database operators, system administrators, and service operators must not be able to decrypt or read message content. Only the authorized current group members or the actual direct-message participants may decrypt the respective content. Server/database access alone must never be sufficient to recover plaintext. This is a security boundary, not an optional feature.
+- The portal may process only the metadata strictly necessary to route, authorize, deliver, and manage messages. The exact metadata fields, their visibility, retention, and deletion rules remain open. The cryptographic protocol, key establishment, membership-change handling, device synchronization, key rotation/revocation, and recovery behavior must be designed before implementation; none may introduce a server-side plaintext or escrow capability.
 - The exact shared-channel model (persistent discussion, threads, announcements, or a combination), message retention/deletion, moderation powers, notification rules, and export policy remain open.
-- Whether system administrators may access group-channel content, and under which narrowly defined circumstances, remains open. Administrative authority over invitations must not silently imply unrestricted access to private group conversations.
+- System administrators may administer membership and channel lifecycle but must not gain a mechanism to decrypt message content. Administrative authority over invitations must not imply access to private conversations.
 
 ### 2.3 Identity and privacy
 
@@ -153,6 +155,7 @@ See Issue #1 for the detailed OpenPGP work. Remaining top-level decisions includ
 3. Which operating-system, reverse-proxy, firewall, DNS, SSH, and mail logs must be disabled, minimized, or given short retention?
 4. How are transient WireGuard counters/handshake/endpoint data prevented from being persisted or exported?
 5. What abuse-prevention signals can be used without creating persistent traffic or user-behaviour tracking?
+7. **Confirmed:** group conversations and direct messages require end-to-end encryption; the portal/operator must not be able to read message content. Exact permitted metadata and retention remain open.
 6. How are privacy notices written so they accurately distinguish no intentional traffic logging from unavoidable transient runtime/transport metadata?
 
 ### F. Deployment, operations, and resilience
