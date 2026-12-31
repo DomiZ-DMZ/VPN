@@ -23,6 +23,9 @@ The service does not establish or verify civil/legal identity. A username is a c
 - Assign a unique VPN address to each device. On the server, each peer's `AllowedIPs` is limited to that device's individual address (/32 for IPv4, /128 for IPv6), not an entire group subnet.
 - Use a separate subnet per group. Subnet separation alone is not isolation: firewall policy must default-deny group-to-group and client-to-client traffic, with explicit exceptions only.
 - Do not assume all groups can communicate. Cross-group access requires an explicit administrative grant.
+- A member's ordinary network access is limited to the member's own group segment and explicitly authorized resources; membership alone grants no access to another group's subnet or services.
+- A registration request or invitation never activates a VPN peer automatically. An administrator reviews the request and assigns/approves group membership; each device has its own WireGuard key pair and unique VPN address, and its peer is activated only after the required approval and provisioning steps.
+- Only the principal system administrator (Hauptadministrator) may assign or change administrator roles. Ordinary group members cannot promote themselves or others.
 - Preserve the existing Headscale deployment and client access during planning. No cutover, firewall change, or removal of old addresses until a tested migration plan is approved.
 
 ### 2.2 Registration and group lifecycle
@@ -59,7 +62,8 @@ Every invitation requires explicit approval by either an administrator of the ta
 - **Confirmed: clients must not persistently store message history or attachment copies.** Official clients may hold the material temporarily as required to display and use it, but must not create durable local message/attachment archives. The detailed handling of transient memory, caches, operating-system backups, notifications, and key material remains a security-design requirement.
 - **Confirmed: backups are complete with respect to retained message data, but contain encrypted data only.** Backups may include the full set of still-retained message and attachment ciphertext; they must never contain plaintext or private decryption keys. Restore must enforce the original calendar-month expiry and must never make expired content accessible again.
 - A ciphertext backup without the corresponding user-held keys does not by itself provide message-history recovery after all authorized devices/keys are lost. Device-to-device key availability, multi-device enrollment, key loss, and recovery behavior remain unresolved and must not be solved by introducing server-side key escrow.
-- The exact shared-channel model (persistent discussion, threads, announcements, or a combination), message retention/deletion, moderation powers, notification rules, and export policy remain open.
+- **Confirmed: on leaving a group, that group's message history must be deleted from every registered end device belonging to the departing account.** The departure is not considered complete until all registered devices have confirmed deletion. Handling devices that are offline, lost, or permanently unavailable, including any timeout or administrative exception, remains unresolved.
+- The exact shared-channel model (persistent discussion, threads, announcements, or a combination), moderation powers, notification rules, and export policy remain open. The one-calendar-month message/attachment expiry is confirmed above.
 - System administrators may administer membership and channel lifecycle but must not gain a mechanism to decrypt message content. Administrative authority over invitations must not imply access to private conversations.
 
 ### 2.3 Identity and privacy
@@ -87,7 +91,17 @@ Every invitation requires explicit approval by either an administrator of the ta
 - Administrative actions are role-checked and lifecycle-audited.
 - Existing public SSH access must remain available during VPN migration and recovery planning.
 
-### 2.6 Mail service boundary
+### 2.6 Internet egress and Tor
+
+- **Confirmed: the portal's internal WireGuard network and public-Internet egress are separate routing functions.** Traffic to internal VPN services remains on the internal WireGuard network and must not be sent through a commercial VPN exit or Tor.
+- **Confirmed: a shared commercial VPN-provider exit is the default public-Internet egress model for members.** The provider/account arrangement must explicitly permit the intended shared use; consumer-plan sharing or resale must not be assumed to be authorized.
+- **Confirmed: full Tor routing is an optional, explicit opt-in mode, not the default.** A member may select the commercial VPN exit or full Tor mode, subject to the applicable group policy and global technical/security restrictions.
+- Group administrators may restrict which egress modes are allowed for their group. System administrators may define global technical/security limits. How to resolve conflicting policies when one account belongs to multiple groups remains open.
+- The member's personal Internet-egress choice is separate from group-resource access policy. Group membership must not silently rewrite general Internet routing beyond the explicitly selected and permitted egress mode.
+- **Confirmed: fail closed if the selected commercial VPN or Tor egress is unavailable.** There must be no automatic direct-Internet fallback that bypasses the selected privacy route. Internal WireGuard routes must remain reachable according to their own policy.
+- DNS, IPv6, UDP and other non-TCP traffic, unsupported applications/protocols, Tor compatibility, and leak-prevention behavior require a detailed routing design and tests before implementation.
+
+### 2.7 Mail service boundary
 
 - Self-hosted mail transport is required; no third-party SMTP credentials in the VPN backend.
 - Prefer a separate mail-service trust boundary. The exact host/VM split and internal submission interface remain open.
@@ -117,7 +131,7 @@ These items must be decided before the corresponding implementation is considere
 2. **Confirmed:** one user account may be a member of any number of groups; there is no exclusive membership or fixed group-count limit. Each group remains a separate network segment. All devices belonging to one user account inherit that account's group memberships; group membership is not assigned independently per device. The concrete WireGuard representation of these memberships (for example, per-device addresses in multiple group subnets versus another routing model) remains an implementation-design question.
 3. Is the initial topology one central WireGuard gateway (hub-and-spoke), or are multiple gateways/sites required?
 4. Which destinations may each group reach: gateway only, selected infrastructure hosts/services, other clients, or the internet?
-5. Is internet traffic split-tunnel or full-tunnel? Which DNS resolver is used, and how are DNS and IPv6 leaks prevented?
+5. **Confirmed egress policy:** public Internet traffic uses the member-selected, policy-permitted commercial VPN exit by default or optional full Tor mode; internal WireGuard destinations remain on the internal VPN. If the selected exit fails, direct Internet fallback is prohibited. Still define split/full-tunnel mechanics, DNS resolver, IPv6, UDP and leak prevention.
 6. Which IPv4 ranges are safe after overlap checks? Is IPv6 required at launch?
 7. Are client-to-client connections always denied, including within a group, unless explicitly allowed?
 
@@ -169,6 +183,7 @@ See Issue #1 for the detailed OpenPGP work. Remaining top-level decisions includ
 2. Which database and storage model are used for accounts, groups, devices, challenges, public keys, and audit events?
 3. How are secrets and service signing keys stored, backed up, rotated, and restored?
 4. **Messaging backup/key boundary:** full backups contain retained message and attachment ciphertext only; private decryption keys remain on end devices. Define multi-device key availability, device-loss recovery, key revocation, and cryptographic expiry so restored backups cannot resurrect expired messages. No server-side key escrow is permitted.
+5. **Confirmed group departure rule:** all registered devices must confirm deletion of that group's message history before departure is complete. Define behavior for offline, lost, or permanently unavailable devices.
 4. What are backup scope, encryption, retention, restore tests, and recovery-time objectives?
 5. How are updates, vulnerability handling, service health checks, and alerting performed without traffic monitoring?
 6. What public ports are required for portal, WireGuard, SSH, and mail delivery? Which admin/service ports remain private?
