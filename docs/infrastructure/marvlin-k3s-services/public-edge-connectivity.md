@@ -52,6 +52,28 @@ The tunnel is an outbound-initiated connection from Marvlin. Keepalives and endp
 
 The existing Headscale client-control endpoint and other Hetzner public endpoints retain their current behavior. No proxy consolidation or port sharing is assumed.
 
+## 4a. Domain and DNS plan: `dmz.contact`
+
+The project has the domain `dmz.contact` available for this service. Treat it as the candidate mail domain and public service namespace, subject to a read-only DNS-zone review and confirmation of current use before changing records.
+
+Proposed naming (not yet published):
+- `mx1.dmz.contact`: public SMTP edge/gateway hostname; public A/AAAA records point to the approved Hetzner edge address(es).
+- `dmz.contact`: MX record points to `mx1.dmz.contact` for addresses at `@dmz.contact`.
+- `webmail.dmz.contact`: private/VPN-only webmail hostname; do not publish a public route unless separately approved.
+- `mail.dmz.contact`: optional private service identity for internal mail routing; not a public MX target unless deliberately selected.
+- `edge.dmz.contact`: optional public HTTPS edge name only if useful; do not create a catch-all hostname.
+
+Mail DNS controls:
+- SPF authorizes only the actual outbound SMTP edge/relay; publish one consolidated SPF policy for the domain.
+- DKIM uses a dedicated selector and key for this mail system; keep the private key in protected secret storage and rotate it deliberately.
+- DMARC starts with a monitoring policy (`p=none`) while reports and alignment are validated; tighten enforcement only after legitimate senders are inventoried and verified.
+- Reverse DNS/PTR for the Hetzner outbound SMTP IP should resolve to `mx1.dmz.contact`, with matching forward DNS.
+- Enable DNSSEC if supported by the authoritative DNS operator and validate the chain.
+- Do not publish AAAA records unless IPv6 routing, firewalling, SMTP reachability and PTR are all actually working.
+- No DNS record, MX cutover, SPF/DKIM/DMARC publication or PTR change is authorized by this document.
+
+Before DNS changes, inventory the authoritative DNS provider, current zone contents, existing mail providers and all current SPF/DKIM/DMARC records. Preserve unrelated records. Avoid publishing private service IPs, tunnel addresses or Kubernetes endpoints.
+
 ## 5. Email transport
 
 The mail platform is intended to receive mail from ordinary external Internet mail servers, not only VPN members. This requires a public SMTP receiving endpoint and appropriate public DNS.
@@ -119,7 +141,7 @@ Every acceptance result is one of `UNKNOWN`, `INCOMPLETE`, `PASS`, `FAIL` or `NO
 2. Dedicated VM versus another sufficiently isolated execution boundary.
 3. Whether a separate public IP is needed to avoid all existing listener conflicts.
 4. Edge reverse-proxy and SMTP gateway implementation.
-5. Domain and mail hostname, DNS operator and PTR control.
+5. Confirmed use of `dmz.contact`, authoritative DNS operator, current zone contents and PTR control.
 6. SMTP queue capacity, encrypted storage, backup and retention.
 7. TLS termination location and internal TLS requirements.
 8. Tunnel addressing, MTU, keepalive and allowed route set.
