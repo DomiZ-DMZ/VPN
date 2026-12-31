@@ -35,7 +35,7 @@ The public registration form requires:
 
 The public interface must not disclose whether a requested group already exists. A request does not create a group or grant access. Group creation and membership approval are administrative actions. A new group request must be visibly flagged for administrators as requiring group creation. The group model supports both long-lived general-purpose groups and topic-/project-specific groups. The currently discussed examples are `Administration`, `Infrastruktur`, `Familie`, `Gäste`, and `Die Haiden`; this is not yet a complete or closed catalogue. `Die Haiden` is an ordinary full-featured group, with its own subnet and the same membership, invitation, permission, and notification capabilities as any project group. Group names are human-readable labels; implementations should also assign stable unique internal identifiers.
 
-Group membership changes are auditable lifecycle events. After a successful join, other members of that same group are notified; other groups are not notified. The notification identifies the new member, inviter, approver, group, and event time.
+Every invitation requires explicit approval by either an administrator of the target group or a system administrator. An invitation or an invitation request alone never creates membership or grants VPN access. The workflow should be low-friction for authorized approvers (a clear pending queue and a small number of deliberate actions to approve or reject), while preventing uncontrolled group growth. The exact invitation initiators, eligibility checks, pending-invitation limits, expiry, reminders, and abuse controls remain to be specified. Group membership changes are auditable lifecycle events. After a successful join, other members of that same group are notified; other groups are not notified. The notification identifies the new member, inviter, approver, group, and event time.
 
 ### 2.3 Identity and privacy
 
@@ -98,7 +98,7 @@ These items must be decided before the corresponding implementation is considere
 
 ### B. Enrollment, invitations, and authorization
 
-1. Does a group member's invitation require a separate approver, or can the inviter approve it under a defined role?
+1. **Confirmed:** every invitation must be explicitly approved by a group administrator of the target group or a system administrator. The process must be simple enough not to become a bottleneck, but must prevent uncontrolled group growth. Define the allowed invitation initiators, concise approval UX, eligibility checks, limits on pending/open invitations, expiry/reminders, and abuse controls. The inviter does not gain approval authority merely by initiating an invitation.
 2. Who may invite, approve, reject, suspend, remove, and reinstate members?
 3. Can members invite only into their own group? Can administrators invite across groups?
 4. **Confirmed:** multi-group membership is allowed without a fixed count limit. Who approves each additional membership, and whether group membership is account-wide or individually assigned per device, remain open.
