@@ -16,11 +16,11 @@ Planning baseline from the latest recorded inventory (must be rechecked before c
 - Ubuntu 26.04.1 LTS, x86-64;
 - 16 logical CPUs, approximately 30 GiB RAM;
 - approximately 182 GiB free on root filesystem at the last check;
-- 100 GB explicitly reserved for Nextcloud on NVMe;
-- 4-TB HDD is not connected and must remain untouched until separately approved;
+- 4-TB disk allocation: 2 TB reserved for Nextcloud; the remaining capacity is intended for Ollama model storage, container storage and backups;
+- the disk's current physical connection, partitioning, filesystem and mount state remain unverified and require read-only inventory before implementation;
 - Headscale/Tailscale VPN address 100.64.0.5.
 
-The Nextcloud reservation is not available to the platform control plane or other workloads. Do not count the unconnected HDD as capacity. Do not mount, partition, format, initialize or otherwise modify it without separate explicit approval.
+The 2-TB Nextcloud allocation is exclusive and must not be double-counted. The remaining disk capacity is shared only by the explicitly planned Ollama model store, container storage and backup allocation; exact budgets and boundaries must be set after read-only inventory. Do not mount, partition, format, initialize, reconfigure or otherwise modify the disk without separate explicit approval.
 
 A single Marvlin node is one failure domain. Rancher on that same node does not make the cluster highly available. If Marvlin fails, its management UI also becomes unavailable. Host-level SSH/VPN recovery, version-controlled configuration and independent backups must remain usable without Rancher, Keycloak or the Kubernetes API.
 
@@ -144,7 +144,7 @@ OpenCost reports allocation by cluster, namespace, project, workload and label. 
 
 HPA may scale replicas on validated metrics. VPA should start in recommendation-only mode; automatic changes require testing. A fixed single Marvlin node has no cluster autoscaling capacity. Do not promise resources that do not exist.
 
-Do not set production quotas from nominal hardware totals. First measure allocatable resources after K3s and management services are installed. Reserve headroom for OS, K3s, Rancher, IAM, observability, backups and emergency operations. The 100-GB Nextcloud reservation must not be double-counted.
+Do not set production quotas from nominal hardware totals. First measure allocatable resources after K3s and management services are installed. Reserve headroom for OS, K3s, Rancher, IAM, observability, backups and emergency operations. The 2-TB Nextcloud allocation must not be double-counted; the remaining disk capacity must be budgeted separately among Ollama models, container storage and backups.
 
 GPU allocation is a later capability, only after hardware inventory and driver/runtime validation. No GPU capacity is assumed here.
 
@@ -164,7 +164,7 @@ GPU allocation is a later capability, only after hardware inventory and driver/r
 
 A managed experience includes volume provisioning, usage visibility, expansion policy, snapshots where supported, backup status and restore workflows.
 
-The unconnected 4-TB HDD is excluded from all storage designs until separately approved. Do not configure Longhorn against it or assume it is available.
+The 4-TB disk has an explicit allocation plan: 2 TB for Nextcloud, with the remaining capacity intended for Ollama model storage, container storage and backups. Its actual device, filesystem, mount and health state must first be verified read-only. Do not configure Longhorn or any StorageClass against it until its topology and the required boundaries are approved.
 
 On the existing NVMe, confirm filesystem, mount layout, free space and data paths before assigning StorageClasses. A single-node local volume is not replicated storage. Longhorn on one node does not provide host-level HA and adds resource overhead; evaluate it only after disk topology and the multi-node roadmap are known.
 
@@ -189,7 +189,7 @@ Do not deploy all services into one namespace. System components and tenant work
 
 ## 11. Rollout milestones
 
-- **P0 — Read-only inventory:** recheck OS/kernel, CPU/RAM, disks/filesystems, free space, mounts, VPN/network, existing services, firewall and backup destinations. Confirm the Nextcloud reservation. Leave the unconnected HDD untouched.
+- **P0 — Read-only inventory:** recheck OS/kernel, CPU/RAM, disks/filesystems, free space, mounts, VPN/network, existing services, firewall and backup destinations. Confirm the 2-TB Nextcloud allocation and inspect the 4-TB disk read-only, including device identity, partition table, filesystem, mount state, health and existing data. Do not modify it.
 - **P1 — Kubernetes foundation:** validate supported K3s version, VPN-only API, CNI/network policy enforcement, ingress, DNS, storage classes, certificates, RBAC, host recovery and reboot behavior.
 - **P2 — Management experience:** install Rancher, configure cluster/project views, global/project roles, namespace templates and Fleet. Prove recovery without Rancher UI.
 - **P3 — IAM and policy:** integrate Keycloak using the agreed Mini-HQ identity contract; configure MFA, role mapping, revocation, break-glass and Kyverno baseline policies.
@@ -237,7 +237,7 @@ Every test status is `UNKNOWN`, `INCOMPLETE`, `PASS`, `FAIL` or `NOT_APPLICABLE`
 
 - No host changes or software installation are performed by this document.
 - No changes to existing Hetzner services or Headscale public client-control behavior.
-- No use or modification of the unconnected 4-TB HDD.
+- No disk initialization, partitioning, formatting, mounting or other modification without explicit approval; the planned 2-TB Nextcloud / remaining Ollama-model-container-backup allocation does not itself authorize disk operations.
 - No claim of HA from a single-node cluster.
 - No packet inspection or VPN connection-metadata collection.
 - No unrestricted self-service cluster-admin access.
