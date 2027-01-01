@@ -1,6 +1,6 @@
 # Nextcloud: TLS on both VPN hops
 
-**Status:** in progress; architecture accepted, Root CA and Intermediate CA created and verified, origin TLS deployment pending.  
+**Status:** in progress; architecture accepted, Root CA, Intermediate CA, and origin certificate created and verified; deployment pending.  
 **Decision date:** 2027-01-01  
 **Scope:** the existing Nextcloud service hosted on Marvlin and reached through the Tailscale/Headscale network.
 
@@ -117,6 +117,36 @@ The encrypted Intermediate private key, CSR, certificate, and extension file rem
 
 No private key or passphrase is stored in this repository.
 
+### Origin server certificate — issued and verified
+
+The origin leaf certificate was issued by the Intermediate CA on Marvlin. Chain validation, TLS server purpose, and exact DNS hostname verification all succeeded.
+
+| Property | Verified value |
+|---|---|
+| Subject / SAN | `nextcloud-origin.dmz.contact` |
+| Issuer | `CN=Marvlin Nextcloud Intermediate CA` |
+| Key | RSA 3072-bit, unencrypted for unattended nginx startup; `root:root 0600` |
+| Signature | SHA-384 with RSA |
+| Validity | 2027-01-01 15:39:35 UTC through 2028-02-02 15:39:35 UTC |
+| Basic constraints | critical, `CA:FALSE` |
+| Key usage | critical, `digitalSignature,keyEncipherment` |
+| Extended key usage | `serverAuth` |
+| Subject alternative name | `DNS:nextcloud-origin.dmz.contact` |
+| Chain / purpose / hostname | `openssl verify -CAfile root-ca.crt -untrusted intermediate-ca.crt -purpose sslserver -verify_hostname nextcloud-origin.dmz.contact nextcloud-origin.crt` → `OK` |
+| Key/certificate match | Public-key SHA-256 hashes match |
+
+Origin certificate SHA-256 fingerprint:
+
+```text
+C3:7A:1A:70:B0:A6:AB:4D:47:7F:6A:8D:A0:94:50:91:E2:ED:40:1B:B3:73:2F:4D:66:29:3C:EE:B8:5C:13:F6
+```
+
+The origin private key remains on Marvlin under `/home/dome/private-ca/nextcloud-origin.key`. The server full-chain file contains the leaf certificate followed by the Intermediate certificate; the Root certificate is not sent by the server. Only public CA certificates and the public origin certificate/full chain may be distributed to Hetzner. No private key or passphrase is stored in this repository.
+
+Creation evidence:
+
+- `/root/nextcloud-https-evidence/origin-cert-creation-20270101T153919Z.txt`
+
 ## Implementation status
 
 | Milestone | Status |
@@ -124,7 +154,7 @@ No private key or passphrase is stored in this repository.
 | Agree on dual-hop HTTPS architecture | Accepted |
 | Create and verify encrypted Root CA on Marvlin | Complete |
 | Create Intermediate CA signed by Root CA | Complete; chain and CA extensions verified |
-| Issue Marvlin origin certificate with DNS SAN and serverAuth | Pending |
+| Issue Marvlin origin certificate with DNS SAN and serverAuth | Complete; chain, TLS purpose, hostname, and key match verified |
 | Transfer public CA trust material to Hetzner and verify fingerprint | Pending |
 | Add Marvlin HTTPS listener and Tailscale-only port mapping | Pending |
 | Configure Hetzner upstream TLS verification and SNI | Pending |
