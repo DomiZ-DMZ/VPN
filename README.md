@@ -6,6 +6,10 @@ Self-hosted WireGuard VPN with controlled client enrollment, group-based network
 
 This repository is the source of truth for architecture, implementation, security requirements, tests, operations, and evidence.
 
+## Security architecture
+
+- [Internal PKI and service TLS architecture](docs/architecture/internal-pki-and-service-tls.md) — VPN-side TLS requirements, internal DNS boundaries, CA independence, client trust, issuance, renewal, and revocation.
+
 ## Development workflow
 
 - Work in thematic branches; do not commit directly to `main`.
