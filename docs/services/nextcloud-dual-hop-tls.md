@@ -1,6 +1,6 @@
 # Nextcloud: TLS on both VPN hops
 
-**Status:** in progress; architecture accepted, Root CA created and verified, intermediate CA and origin TLS deployment pending.  
+**Status:** in progress; architecture accepted, Root CA and Intermediate CA created and verified, origin TLS deployment pending.  
 **Decision date:** 2027-01-01  
 **Scope:** the existing Nextcloud service hosted on Marvlin and reached through the Tailscale/Headscale network.
 
@@ -73,7 +73,7 @@ The Root CA was created on Marvlin and verified successfully.
 | Self-verification | `openssl verify -CAfile root-ca.crt root-ca.crt` → `OK` |
 | Encrypted-key check | Valid key check succeeded with the correct passphrase; an invalid passphrase was rejected |
 
-The Root CA private key and public certificate are stored under `/home/dome/private-ca/` on Marvlin. The key is encrypted and root-readable only. This is not equivalent to offline storage: after signing the Intermediate CA, the Root CA should be taken out of routine use and its protected backup/recovery procedure documented.
+The Root CA private key and public certificate are stored under `/home/dome/private-ca/` on Marvlin. The key is encrypted and root-readable only. This is not equivalent to offline storage. The Root CA has signed the Intermediate CA; the Root key should now be taken out of routine use. Its protected backup/recovery procedure still needs to be documented. Do not delete or relocate it without an explicit, verified recovery plan.
 
 Root certificate SHA-256 fingerprint:
 
@@ -88,13 +88,42 @@ Evidence generated on Marvlin (root-only directory):
 
 No private key or passphrase is stored in this repository.
 
+### Intermediate CA — created and verified
+
+The Intermediate CA was generated on Marvlin and signed by the Root CA on 2027-01-01. The certificate chain verification against the Root CA succeeded.
+
+| Property | Verified value |
+|---|---|
+| Subject | `CN=Marvlin Nextcloud Intermediate CA` |
+| Issuer | `CN=Marvlin Nextcloud Root CA` |
+| Key | RSA 4096-bit, encrypted with AES-256-CBC |
+| Signature | SHA-384 with RSA |
+| Validity | 2027-01-01 15:37:05 UTC through 2035-03-20 15:37:05 UTC |
+| Basic constraints | critical, `CA:TRUE, pathlen:0` |
+| Key usage | critical, `keyCertSign,cRLSign` |
+| Private-key permissions | `root:root 0600` |
+| Public-certificate permissions | `root:root 0644` |
+| Chain verification | `openssl verify -CAfile root-ca.crt intermediate-ca.crt` → `OK` |
+
+Intermediate certificate SHA-256 fingerprint:
+
+```text
+E4:D9:DB:9A:52:D2:22:FF:25:C6:FE:40:AB:C1:45:5C:2E:BA:FB:44:C3:11:C1:56:7C:21:F5:7B:5D:B8:1B:F9
+```
+
+The encrypted Intermediate private key, CSR, certificate, and extension file remain on Marvlin under `/home/dome/private-ca/`. Only the public certificate is eligible for distribution. Creation evidence:
+
+- `/root/nextcloud-https-evidence/intermediate-ca-creation-20270101T153601Z.txt`
+
+No private key or passphrase is stored in this repository.
+
 ## Implementation status
 
 | Milestone | Status |
 |---|---|
 | Agree on dual-hop HTTPS architecture | Accepted |
 | Create and verify encrypted Root CA on Marvlin | Complete |
-| Create Intermediate CA signed by Root CA | Pending |
+| Create Intermediate CA signed by Root CA | Complete; chain and CA extensions verified |
 | Issue Marvlin origin certificate with DNS SAN and serverAuth | Pending |
 | Transfer public CA trust material to Hetzner and verify fingerprint | Pending |
 | Add Marvlin HTTPS listener and Tailscale-only port mapping | Pending |
